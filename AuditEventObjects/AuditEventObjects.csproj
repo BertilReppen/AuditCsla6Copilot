@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RestoreSources>$(AperturaPackagesFeedLegacy);$(AperturaPackagesFeed);https://api.nuget.org/v3/index.json</RestoreSources>
+  </PropertyGroup>
+  <PropertyGroup>
+    <TargetFrameworks>net48;net9.0-windows</TargetFrameworks>
+    <AssemblyTitle>AuditEventObjects</AssemblyTitle>
+    <Product>AuditEventObjects</Product>
+    <Copyright>Copyright ©  2024</Copyright>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugType>full</DebugType>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+  </PropertyGroup>
+  <Target Name="betterDebugging" AfterTargets="Build">
+    <PropertyGroup>
+      <MoreFile>
+        @(Reference)
+      </MoreFile>
+    </PropertyGroup>
+    <ItemGroup>
+      <MoreFilesArray Include="$(MoreFile.Split(';'))" />
+    </ItemGroup>
+    <Message Importance="high" Text="$(TargetName)" />
+  </Target>
+  <Target Name="copyPdbs" AfterTargets="betterDebugging" Condition="'$(TargetFramework)' == 'net48'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ApDllDir)" />
+    <Copy SourceFiles="$(ProjectDir)$(OutputPath)$(TargetName).pdb" DestinationFolder="$(AperturaSymbolsFolder)" />
+    <Copy Condition="'$(ConfigurationName)'=='Debug' and Exists('$(AperturaSymbolsFolder)\%(MoreFilesArray.Identity).pdb')" SourceFiles=" $(AperturaSymbolsFolder)\%(MoreFilesArray.Identity).pdb" DestinationFolder="$(TargetDir)" />
+  </Target>
+  <ItemGroup>
+    <Reference Include="System.Data.DataSetExtensions"  Condition="'$(TargetFramework)' == 'net48'"  />
+    <Reference Include="Microsoft.CSharp"  Condition="'$(TargetFramework)' == 'net48'"  />
+    <Reference Include="System.Net.Http" Condition="'$(TargetFramework)' == 'net48'"  />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ApCommon\ApCommon.csproj" />
+    <ProjectReference Include="..\APCONSTANTS\APConstants.csproj" />
+  </ItemGroup>
+  <Target Name="PushNuGetPackage" AfterTargets="GenerateNuspec">
+    <Message Text="Push NuGet Package to NuGet Feed" Importance="high" />
+    <Exec Command="$(PathOfNuGetExe)\nuget.exe push $(ProjectDir)bin\$(Configuration)\$(AssemblyName).$(Version).nupkg -Source $(AperturaPackagesFeedLegacy)" />
+  </Target>
+  <ItemGroup>
+    <PackageReference Include="Csla" Version="6.2.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.0" />
+  </ItemGroup>
+</Project>

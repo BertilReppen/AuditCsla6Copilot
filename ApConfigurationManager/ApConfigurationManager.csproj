@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net48;net9.0-windows</TargetFrameworks>
+    <AssemblyTitle>ApConfigurationManager</AssemblyTitle>
+    <Product>ApConfigurationManager</Product>
+    <Copyright>Copyright ©  2023</Copyright>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugType>full</DebugType>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+  </PropertyGroup>
+  <PropertyGroup>
+    <SignAssembly>true</SignAssembly>
+  </PropertyGroup>
+  <PropertyGroup>
+    <AssemblyOriginatorKeyFile>apertura.snk</AssemblyOriginatorKeyFile>
+    <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+  </PropertyGroup>
+  <Target Name="betterDebugging" AfterTargets="Build">
+    <PropertyGroup>
+      <MoreFile>
+        @(Reference)
+      </MoreFile>
+    </PropertyGroup>
+    <ItemGroup>
+      <MoreFilesArray Include="$(MoreFile.Split(';'))" />
+    </ItemGroup>
+    <Message Importance="high" Text="$(TargetName)" />
+  </Target>
+  <Target Name="copyPdbs" AfterTargets="betterDebugging" Condition="'$(TargetFramework)' == 'net48'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ApDllDir)" />
+    <Copy SourceFiles="$(ProjectDir)$(OutputPath)$(TargetName).pdb" DestinationFolder="$(AperturaSymbolsFolder)" />
+    <Copy Condition="'$(ConfigurationName)'=='Debug' and Exists('$(AperturaSymbolsFolder)\%(MoreFilesArray.Identity).pdb')" SourceFiles=" $(AperturaSymbolsFolder)\%(MoreFilesArray.Identity).pdb" DestinationFolder="$(TargetDir)" />
+  </Target>
+  <ItemGroup>
+    <Reference Include="System.Configuration" Condition="'$(TargetFramework)' == 'net48'"  />
+    <Reference Include="System.Data.DataSetExtensions"  Condition="'$(TargetFramework)' == 'net48'"  />
+    <Reference Include="Microsoft.CSharp"  Condition="'$(TargetFramework)' == 'net48'"  />
+    <Reference Include="System.Net.Http" Condition="'$(TargetFramework)' == 'net48'"  />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="7.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="9.0.0" Condition="'$(TargetFramework)' == 'net9.0-windows'" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="9.0.0" Condition="'$(TargetFramework)' == 'net9.0-windows'" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="9.0.0" Condition="'$(TargetFramework)' == 'net9.0-windows'" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="apertura.snk" />
+  </ItemGroup>
+  <Target Name="PushNuGetPackage" AfterTargets="GenerateNuspec">
+    <Message Text="Push NuGet Package to NuGet Feed" Importance="high" />
+    <Exec Command="$(PathOfNuGetExe)\nuget.exe push $(ProjectDir)bin\$(Configuration)\$(AssemblyName).$(Version).nupkg -Source $(AperturaPackagesFeedLegacy)" />
+  </Target>
+</Project>

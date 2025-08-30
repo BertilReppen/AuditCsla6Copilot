@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <ProjectType>Local</ProjectType>
+    <ProductVersion>9.0.30729</ProductVersion>
+    <ApplicationIcon />
+    <AssemblyKeyContainerName />
+    <AssemblyOriginatorKeyFile>apertura.snk</AssemblyOriginatorKeyFile>
+    <DefaultClientScript>JScript</DefaultClientScript>
+    <DefaultHTMLPageLayout>Grid</DefaultHTMLPageLayout>
+    <DefaultTargetSchema>IE50</DefaultTargetSchema>
+    <RunPostBuildEvent>OnBuildSuccess</RunPostBuildEvent>
+    <StartupObject />
+    <FileUpgradeFlags />
+    <UpgradeBackupLocation />
+    <IsWebBootstrapper>true</IsWebBootstrapper>
+    <SignAssembly>true</SignAssembly>
+    <TargetFrameworks>net48;net9.0-windows</TargetFrameworks>
+    <PublishUrl>http://localhost/Apertura.Utilities/</PublishUrl>
+    <Install>true</Install>
+    <InstallFrom>Web</InstallFrom>
+    <UpdateEnabled>true</UpdateEnabled>
+    <UpdateMode>Foreground</UpdateMode>
+    <UpdateInterval>7</UpdateInterval>
+    <UpdateIntervalUnits>Days</UpdateIntervalUnits>
+    <UpdatePeriodically>false</UpdatePeriodically>
+    <UpdateRequired>false</UpdateRequired>
+    <MapFileExtensions>true</MapFileExtensions>
+    <ApplicationRevision>0</ApplicationRevision>
+    <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
+    <UseApplicationTrust>false</UseApplicationTrust>
+    <BootstrapperEnabled>true</BootstrapperEnabled>
+    <AssemblyTitle>Apertura.Utilities</AssemblyTitle>
+    <Description>Apertura.Utilities</Description>
+    <BaseAddress>285212672</BaseAddress>
+    <FileAlignment>4096</FileAlignment>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+	<UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <ConfigurationOverrideFile />
+    <DocumentationFile />
+    <NoStdLib>false</NoStdLib>
+    <NoWarn />
+    <RegisterForComInterop>false</RegisterForComInterop>
+    <RemoveIntegerChecks>false</RemoveIntegerChecks>
+    <DebugType>full</DebugType>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <ConfigurationOverrideFile />
+    <DocumentationFile />
+    <NoStdLib>false</NoStdLib>
+    <NoWarn />
+    <RegisterForComInterop>false</RegisterForComInterop>
+    <RemoveIntegerChecks>false</RemoveIntegerChecks>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug_DIPS|AnyCPU'">
+    <DebugSymbols>true</DebugSymbols>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <DebugType>full</DebugType>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release_DIPS|AnyCPU'">
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+  <PropertyGroup>
+    <!-- GJA: Modifying assembly search Path-->
+    <AssemblySearchPaths>
+      $(ApDllDir);
+      $(ApExternalDll);
+      $(AssemblySearchPaths)
+    </AssemblySearchPaths>
+  </PropertyGroup>
+  <Target Name="betterDebugging" AfterTargets="Build">
+    <PropertyGroup>
+      <MoreFile>
+        @(Reference)
+      </MoreFile>
+    </PropertyGroup>
+    <ItemGroup>
+      <MoreFilesArray Include="$(MoreFile.Split(';'))" />
+    </ItemGroup>
+    <Message Importance="high" Text="$(TargetName)" />
+  </Target>
+  <Target Name="copyPdbs" AfterTargets="betterDebugging" Condition="'$(TargetFramework)' == 'net48'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ApDllDir)" />
+    <Copy Condition="'$(ConfigurationName)'=='Debug'" SourceFiles="$(ProjectDir)$(OutputPath)$(TargetName).pdb" DestinationFolder="$(AperturaSymbolsFolder)" />
+    <Copy Condition="'$(ConfigurationName)'=='Debug' and Exists('$(AperturaSymbolsFolder)\%(MoreFilesArray.Identity).pdb')" SourceFiles=" $(AperturaSymbolsFolder)\%(MoreFilesArray.Identity).pdb" DestinationFolder="$(TargetDir)" />
+  </Target>
+  <ItemGroup>
+    <Reference Include="System.Security" Condition="'$(TargetFramework)' == 'net48'" />
+    <Reference Include="System.Windows.Forms" Condition="'$(TargetFramework)' == 'net48'" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="SimpleEventLog.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <EmbeddedResource Update="SimpleEventLog.resx">
+      <DependentUpon>SimpleEventLog.cs</DependentUpon>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="apertura.snk" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Csla-Templates Read Me.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ApCommon\ApCommon.csproj" />
+  </ItemGroup>
+  <Target Name="PushNuGetPackage" AfterTargets="GenerateNuspec">
+    <Message Text="Push NuGet Package to NuGet Feed" Importance="high" />
+    <Exec Command="$(PathOfNuGetExe)\nuget.exe push $(ProjectDir)bin\$(Configuration)\$(AssemblyName).$(Version).nupkg -Source $(AperturaPackagesFeedLegacy)" />
+  </Target>
+</Project>

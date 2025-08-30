@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <ProductVersion>9.0.30729</ProductVersion>
+    <FileUpgradeFlags />
+    <UpgradeBackupLocation />
+    <IsWebBootstrapper>true</IsWebBootstrapper>
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>apertura.snk</AssemblyOriginatorKeyFile>
+    <TargetFrameworks>net48;net9.0-windows</TargetFrameworks>
+    <PublishUrl>http://localhost/APConstants/</PublishUrl>
+    <Install>true</Install>
+    <InstallFrom>Web</InstallFrom>
+    <UpdateEnabled>true</UpdateEnabled>
+    <UpdateMode>Foreground</UpdateMode>
+    <UpdateInterval>7</UpdateInterval>
+    <UpdateIntervalUnits>Days</UpdateIntervalUnits>
+    <UpdatePeriodically>false</UpdatePeriodically>
+    <UpdateRequired>false</UpdateRequired>
+    <MapFileExtensions>true</MapFileExtensions>
+    <ApplicationRevision>0</ApplicationRevision>
+    <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
+    <UseApplicationTrust>false</UseApplicationTrust>
+    <BootstrapperEnabled>true</BootstrapperEnabled>
+    <AssemblyTitle>APConstants</AssemblyTitle>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugType>full</DebugType>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug_DIPS|AnyCPU'">
+    <DebugSymbols>true</DebugSymbols>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <DebugType>full</DebugType>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release_DIPS|AnyCPU'">
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+  <PropertyGroup>
+    <!-- GJA: Modifying assembly search Path-->
+    <AssemblySearchPaths>
+      $(ApDllDir);
+      $(ApExternalDll);
+      $(AssemblySearchPaths)
+    </AssemblySearchPaths>
+  </PropertyGroup>
+  <Target Name="betterDebugging" AfterTargets="Build">
+    <PropertyGroup>
+      <MoreFile>
+        @(Reference)
+      </MoreFile>
+    </PropertyGroup>
+    <ItemGroup>
+      <MoreFilesArray Include="$(MoreFile.Split(';'))" />
+    </ItemGroup>
+    <Message Importance="high" Text="$(TargetName)" />
+  </Target>
+  <Target Name="copyPdbs" AfterTargets="betterDebugging" Condition="'$(TargetFramework)' == 'net48'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ApDllDir)" />
+    <Copy SourceFiles="$(ProjectDir)$(OutputPath)$(TargetName).pdb" DestinationFolder="$(AperturaSymbolsFolder)" />
+    <Copy Condition="'$(ConfigurationName)'=='Debug' and Exists('$(AperturaSymbolsFolder)\%(MoreFilesArray.Identity).pdb')" SourceFiles=" $(AperturaSymbolsFolder)\%(MoreFilesArray.Identity).pdb" DestinationFolder="$(TargetDir)" />
+  </Target>
+  <ItemGroup>
+    <None Include="apertura.snk" />
+  </ItemGroup>
+  <Target Name="PushNuGetPackage" AfterTargets="GenerateNuspec">
+    <Message Text="Push NuGet Package to NuGet Feed" Importance="high" />
+    <Exec Command="$(PathOfNuGetExe)\nuget.exe push $(ProjectDir)bin\$(Configuration)\$(AssemblyName).$(Version).nupkg -Source $(AperturaPackagesFeedLegacy)" />
+  </Target>
+</Project>

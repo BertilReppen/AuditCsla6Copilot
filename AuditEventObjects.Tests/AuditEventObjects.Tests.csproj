@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net48;net9.0-windows</TargetFrameworks>
+    <AssemblyTitle>AuditEventObjects.Tests</AssemblyTitle>
+    <Product>AuditEventObjects.Tests</Product>
+    <Copyright>Copyright � 2024</Copyright>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugType>full</DebugType>
+  </PropertyGroup>
+
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+  </PropertyGroup>
+
+  <!-- Package References -->
+  <ItemGroup>
+    <!-- Test Framework - using NUnit as seen in existing tests -->
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
+    
+    <!-- Microsoft Test Infrastructure -->
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+    
+    <!-- Mocking Framework -->
+    <PackageReference Include="Moq" Version="4.20.70" />
+    
+    <!-- CSLA Dependencies -->
+    <PackageReference Include="Csla" Version="6.2.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="8.0.0" />
+    
+    <!-- Additional Testing Utilities -->
+    <PackageReference Include="FluentAssertions" Version="6.12.0" />
+  </ItemGroup>
+
+  <!-- Project References -->
+  <ItemGroup>
+	  <PackageReference Include="Oracle.ManagedDataAccess" Version="23.7.0" Condition="'$(TargetFramework)' == 'net48'" />
+	  <PackageReference Include="Oracle.ManagedDataAccess.Core" Version="23.7.0" Condition="'$(TargetFramework)' == 'net9.0-windows'" />
+	  <PackageReference Include="Dapper.Oracle.StrongName" Version="2.0.3" />
+	  <PackageReference Include="Dapper.StrongName" Version="2.0.4" />
+    <ProjectReference Include="..\AuditEventFactory\AuditEventFactory.csproj" />
+    <ProjectReference Include="..\AuditEventObjects\AuditEventObjects.csproj" />
+    <ProjectReference Include="..\ApCommon\ApCommon.csproj" />
+    <ProjectReference Include="..\APCONSTANTS\APConstants.csproj" />
+  </ItemGroup>
+
+  <!-- Framework-specific references for .NET Framework 4.8 -->
+  <ItemGroup>
+    <Reference Include="System.Data.DataSetExtensions" Condition="'$(TargetFramework)' == 'net48'" />
+    <Reference Include="Microsoft.CSharp" Condition="'$(TargetFramework)' == 'net48'" />
+    <Reference Include="System.Net.Http" Condition="'$(TargetFramework)' == 'net48'" />
+  </ItemGroup>
+</Project>
